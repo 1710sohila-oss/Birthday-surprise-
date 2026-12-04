@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Birthday Quiz ❤️</title>
+<title>Happy Birthday Ibrahim ❤️</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -12,21 +12,21 @@
 body {
   margin: 0;
   min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   font-family: Arial, sans-serif;
   background: #f8eee7;
   color: #632638;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
   overflow-x: hidden;
 }
 
 .card {
-  background: #fffaf5;
   width: 100%;
   max-width: 440px;
-  padding: 30px 22px;
+  background: #fffaf5;
+  padding: 28px 22px;
   border-radius: 25px;
   text-align: center;
   box-shadow: 0 8px 30px #63263820;
@@ -35,15 +35,15 @@ body {
   z-index: 2;
 }
 
-h1 { font-size: 27px; margin: 8px 0 15px; }
-p { line-height: 1.8; }
+h1 { font-size: 27px; }
+p { line-height: 1.9; }
 
-.small { color: #9b7180; font-size: 14px; }
-
-button {
-  font-family: inherit;
-  cursor: pointer;
+.small {
+  color: #9b7180;
+  font-size: 14px;
 }
+
+button { font-family: inherit; cursor: pointer; }
 
 .main-btn {
   background: #762c43;
@@ -58,22 +58,17 @@ button {
 .answer {
   display: block;
   width: 100%;
-  background: #fff;
+  background: white;
   color: #632638;
   border: 1.5px solid #e5c9ce;
   border-radius: 15px;
   padding: 15px 12px;
   margin: 12px 0;
   font-size: 16px;
-  transition: .2s;
 }
 
 .answer:active { transform: scale(.97); }
-
-.answer:hover {
-  background: #f7e8e9;
-  border-color: #762c43;
-}
+.answer:hover { background: #f7e8e9; }
 
 #progress {
   color: #a47b86;
@@ -81,7 +76,10 @@ button {
   margin-bottom: 20px;
 }
 
-#question { font-size: 21px; line-height: 1.7; }
+#question {
+  font-size: 21px;
+  line-height: 1.7;
+}
 
 .hidden { display: none !important; }
 
@@ -114,6 +112,7 @@ button {
   height: 18px;
   z-index: 20;
   animation: fall 2.8s linear forwards;
+  pointer-events: none;
 }
 
 @keyframes fall {
@@ -121,6 +120,21 @@ button {
     transform: translateY(110vh) rotate(800deg);
     opacity: .8;
   }
+}
+
+.final-photo {
+  width: 100%;
+  max-width: 350px;
+  display: block;
+  margin: 18px auto;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px #63263830;
+}
+
+.message {
+  font-size: 17px;
+  line-height: 2;
+  color: #632638;
 }
 </style>
 </head>
@@ -130,7 +144,7 @@ button {
 <div class="card">
 
   <section id="welcome">
-    <div style="font-size:55px">🎂❤️</div>
+    <div style="font-size:60px">🎂❤️</div>
     <h1>Happy Birthday!</h1>
     <p>عندنا كويز صغير كده يا إبراهيم 👀</p>
     <p class="small">نشوف بقى هتعرف تجاوب صح ولا لأ 😂</p>
@@ -144,17 +158,25 @@ button {
   </section>
 
   <section id="finish" class="hidden">
-    <div style="font-size:65px">🎉🎂❤️</div>
-    <h1>خلصت الكويز!</h1>
-    <p>
-      كل سنة وإنت طيب يا إبراهيم ❤️
-      <br>
-      يا رب سنتك الجديدة تكون مليانة فرحة ونجاح،
-      وتفضل دايمًا مبسوط ومرتاح.
-      <br>
-      وعقبال سنين كتير نفضل فيها مع بعض 🥹
+    <div style="font-size:55px">🎂❤️🎉</div>
+    <h1>Happy 23rd Birthday Ibrahim!</h1>
+
+    <img
+      src="ibrahim.jpeg"
+      alt="Ibrahim's childhood birthday photo"
+      class="final-photo"
+    >
+
+    <h2>A little message for you 🥹</h2>
+
+    <p class="message">
+      يمكن دي مجرد لعبة صغيرة، بس إنت بالنسبالي مش مجرد شخص في حياتي،
+      إنت جزء من كل حاجة حلوة جاية.
+      أتمنى أكون دايمًا سبب في ضحكتك،
+      وتفضل سنينك كلها فرحة.
     </p>
-    <h2>Happy 23rd Birthday! ❤️</h2>
+
+    <h2>With love, Soso ❤️</h2>
   </section>
 
 </div>
@@ -163,7 +185,8 @@ button {
   <div class="popup">
     <div id="emoji" class="big-emoji"></div>
     <h2 id="feedbackText"></h2>
-    <button class="main-btn" id="feedbackBtn" onclick="closeFeedback()"></button>
+    <button class="main-btn" id="feedbackBtn"
+      onclick="closeFeedback()"></button>
   </div>
 </div>
 
@@ -208,6 +231,7 @@ const questions = [
 ];
 
 let current = 0;
+let lastAnswerCorrect = false;
 
 function startQuiz() {
   document.getElementById("welcome").classList.add("hidden");
@@ -236,16 +260,26 @@ function showQuestion() {
 }
 
 function checkAnswer(index) {
-  if (index === questions[current].correct) {
+  lastAnswerCorrect = index === questions[current].correct;
+
+  if (lastAnswerCorrect) {
     celebrate();
     document.getElementById("emoji").textContent = "🎊🎉";
-    document.getElementById("feedbackText").textContent = "شطووور! إجابة صح ❤️";
+    document.getElementById("feedbackText").textContent =
+      "شطووور! إجابة صح ❤️";
+
     document.getElementById("feedbackBtn").textContent =
-      current === questions.length - 1 ? "شوف المفاجأة ❤️" : "السؤال اللي بعده";
+      current === questions.length - 1
+        ? "شوف المفاجأة ❤️"
+        : "السؤال اللي بعده";
+
   } else {
     document.getElementById("emoji").textContent = "😡";
-    document.getElementById("feedbackText").textContent = "غلط يا إبراهيم! فكر تاني 😂";
-    document.getElementById("feedbackBtn").textContent = "حاول تاني";
+    document.getElementById("feedbackText").textContent =
+      "غلط يا إبراهيم! فكر تاني 😂";
+
+    document.getElementById("feedbackBtn").textContent =
+      "حاول تاني";
   }
 
   document.getElementById("feedback").classList.remove("hidden");
@@ -254,9 +288,7 @@ function checkAnswer(index) {
 function closeFeedback() {
   document.getElementById("feedback").classList.add("hidden");
 
-  const text = document.getElementById("feedbackText").textContent;
-
-  if (text.includes("غلط")) return;
+  if (!lastAnswerCorrect) return;
 
   current++;
 
@@ -270,7 +302,13 @@ function closeFeedback() {
 }
 
 function celebrate() {
-  const colors = ["#762c43", "#e8b85c", "#d98b9b", "#9caa83", "#f2d6b3"];
+  const colors = [
+    "#762c43",
+    "#e8b85c",
+    "#d98b9b",
+    "#9caa83",
+    "#f2d6b3"
+  ];
 
   for (let i = 0; i < 90; i++) {
     const piece = document.createElement("div");
@@ -279,9 +317,8 @@ function celebrate() {
     piece.style.backgroundColor =
       colors[Math.floor(Math.random() * colors.length)];
     piece.style.animationDelay = Math.random() * 1.2 + "s";
-    piece.style.transform = `rotate(${Math.random() * 360}deg)`;
-    document.body.appendChild(piece);
 
+    document.body.appendChild(piece);
     setTimeout(() => piece.remove(), 4000);
   }
 }
@@ -289,5 +326,4 @@ function celebrate() {
 
 </body>
 </html>
-
 
