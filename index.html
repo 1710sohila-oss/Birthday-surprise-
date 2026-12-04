@@ -1,1 +1,293 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Quiz ❤️</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: #f8eee7;
+  color: #632638;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-x: hidden;
+}
+
+.card {
+  background: #fffaf5;
+  width: 100%;
+  max-width: 440px;
+  padding: 30px 22px;
+  border-radius: 25px;
+  text-align: center;
+  box-shadow: 0 8px 30px #63263820;
+  border: 1px solid #ead6cc;
+  position: relative;
+  z-index: 2;
+}
+
+h1 { font-size: 27px; margin: 8px 0 15px; }
+p { line-height: 1.8; }
+
+.small { color: #9b7180; font-size: 14px; }
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.main-btn {
+  background: #762c43;
+  color: white;
+  border: 0;
+  border-radius: 30px;
+  padding: 14px 30px;
+  font-size: 17px;
+  margin-top: 18px;
+}
+
+.answer {
+  display: block;
+  width: 100%;
+  background: #fff;
+  color: #632638;
+  border: 1.5px solid #e5c9ce;
+  border-radius: 15px;
+  padding: 15px 12px;
+  margin: 12px 0;
+  font-size: 16px;
+  transition: .2s;
+}
+
+.answer:active { transform: scale(.97); }
+
+.answer:hover {
+  background: #f7e8e9;
+  border-color: #762c43;
+}
+
+#progress {
+  color: #a47b86;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+#question { font-size: 21px; line-height: 1.7; }
+
+.hidden { display: none !important; }
+
+#feedback {
+  position: fixed;
+  inset: 0;
+  background: #3b172dcc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  padding: 20px;
+}
+
+.popup {
+  background: #fffaf5;
+  border-radius: 25px;
+  padding: 35px 25px;
+  width: 100%;
+  max-width: 330px;
+  text-align: center;
+}
+
+.big-emoji { font-size: 85px; }
+
+.confetti {
+  position: fixed;
+  top: -20px;
+  width: 10px;
+  height: 18px;
+  z-index: 20;
+  animation: fall 2.8s linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(800deg);
+    opacity: .8;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <section id="welcome">
+    <div style="font-size:55px">🎂❤️</div>
+    <h1>Happy Birthday!</h1>
+    <p>عندنا كويز صغير كده يا إبراهيم 👀</p>
+    <p class="small">نشوف بقى هتعرف تجاوب صح ولا لأ 😂</p>
+    <button class="main-btn" onclick="startQuiz()">يلا نبدأ ❤️</button>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div id="progress"></div>
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+  </section>
+
+  <section id="finish" class="hidden">
+    <div style="font-size:65px">🎉🎂❤️</div>
+    <h1>خلصت الكويز!</h1>
+    <p>
+      كل سنة وإنت طيب يا إبراهيم ❤️
+      <br>
+      يا رب سنتك الجديدة تكون مليانة فرحة ونجاح،
+      وتفضل دايمًا مبسوط ومرتاح.
+      <br>
+      وعقبال سنين كتير نفضل فيها مع بعض 🥹
+    </p>
+    <h2>Happy 23rd Birthday! ❤️</h2>
+  </section>
+
+</div>
+
+<div id="feedback" class="hidden">
+  <div class="popup">
+    <div id="emoji" class="big-emoji"></div>
+    <h2 id="feedbackText"></h2>
+    <button class="main-btn" id="feedbackBtn" onclick="closeFeedback()"></button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "بتحب إيه أكتر؟ 😂",
+    answers: [
+      "صنية بطاطس وكوكو",
+      "سوسو",
+      "صنية البطاطس قد سوسو بالظبط"
+    ],
+    correct: 1
+  },
+  {
+    q: "لو في يوم كنت تعبانة وقولتلك مش قادرة أطبخ؟ 🥹",
+    answers: [
+      "هتقولي قومي اعملي أكل",
+      "هتقوم تعمل لنفسك أكل عادي مش هتزعل",
+      "هتقولي عادي يا سوسو ولا يهمك وتطلب لنا أكل"
+    ],
+    correct: 2
+  },
+  {
+    q: "لو كسرتلك حاجة إنت بتحبها أوي؟ 😬",
+    answers: [
+      "هتزعل بس مش هتقولي",
+      "هتزعقلي 😔",
+      "هتقولي فداكي الدنيا كلها"
+    ],
+    correct: 2
+  },
+  {
+    q: "بتحبني قد إيه؟ ❤️",
+    answers: [
+      "قد الدنيا كلها",
+      "قد البحر وسمكاته",
+      "قد ما أنا بحب سوسن"
+    ],
+    correct: 2
+  }
+];
+
+let current = 0;
+
+function startQuiz() {
+  document.getElementById("welcome").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[current];
+
+  document.getElementById("progress").textContent =
+    `السؤال ${current + 1} من ${questions.length}`;
+
+  document.getElementById("question").textContent = q.q;
+
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+
+  q.answers.forEach((answer, index) => {
+    const btn = document.createElement("button");
+    btn.className = "answer";
+    btn.textContent = answer;
+    btn.onclick = () => checkAnswer(index);
+    answers.appendChild(btn);
+  });
+}
+
+function checkAnswer(index) {
+  if (index === questions[current].correct) {
+    celebrate();
+    document.getElementById("emoji").textContent = "🎊🎉";
+    document.getElementById("feedbackText").textContent = "شطووور! إجابة صح ❤️";
+    document.getElementById("feedbackBtn").textContent =
+      current === questions.length - 1 ? "شوف المفاجأة ❤️" : "السؤال اللي بعده";
+  } else {
+    document.getElementById("emoji").textContent = "😡";
+    document.getElementById("feedbackText").textContent = "غلط يا إبراهيم! فكر تاني 😂";
+    document.getElementById("feedbackBtn").textContent = "حاول تاني";
+  }
+
+  document.getElementById("feedback").classList.remove("hidden");
+}
+
+function closeFeedback() {
+  document.getElementById("feedback").classList.add("hidden");
+
+  const text = document.getElementById("feedbackText").textContent;
+
+  if (text.includes("غلط")) return;
+
+  current++;
+
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("finish").classList.remove("hidden");
+    celebrate();
+  }
+}
+
+function celebrate() {
+  const colors = ["#762c43", "#e8b85c", "#d98b9b", "#9caa83", "#f2d6b3"];
+
+  for (let i = 0; i < 90; i++) {
+    const piece = document.createElement("div");
+    piece.className = "confetti";
+    piece.style.left = Math.random() * 100 + "vw";
+    piece.style.backgroundColor =
+      colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = Math.random() * 1.2 + "s";
+    piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+    document.body.appendChild(piece);
+
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+</script>
+
+</body>
+</html>
+
+
